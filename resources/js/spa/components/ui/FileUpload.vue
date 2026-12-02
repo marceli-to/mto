@@ -33,6 +33,8 @@ const uploadedFilename = ref('')
 const showExisting = ref(true)
 
 const hasExistingFile = computed(() => props.existingFile && showExisting.value && !uploadedFilename.value)
+const existingFileUrl = computed(() => `/storage/media/expenses/${props.existingFile}`)
+const existingIsPdf = computed(() => /\.pdf$/i.test(props.existingFile || ''))
 
 function deleteExisting() {
   showExisting.value = false
@@ -132,9 +134,19 @@ onMounted(() => {
       >
         <PhTrash class="w-5 h-5" />
       </button>
-      <a :href="`/storage/media/expenses/${existingFile}`" target="_blank">
+      <div v-if="existingIsPdf" class="w-full flex flex-col gap-2 pr-10">
+        <iframe
+          :src="`${existingFileUrl}#toolbar=0&navpanes=0&view=FitH`"
+          :title="existingFile"
+          class="w-full h-80 rounded-md bg-white border border-gray-200"
+        ></iframe>
+        <a :href="existingFileUrl" target="_blank" class="text-sm text-gray-500 hover:text-gray-900 underline self-start">
+          Open {{ existingFile }}
+        </a>
+      </div>
+      <a v-else :href="existingFileUrl" target="_blank">
         <img
-          :src="`/storage/media/expenses/${existingFile}`"
+          :src="existingFileUrl"
           :alt="existingFile"
           class="max-w-full max-h-48 rounded-md"
         />
